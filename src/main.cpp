@@ -8,6 +8,8 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
+#include <sstream>
+#include <unordered_set>
 #include <vector>
 
 using namespace geode::prelude;
@@ -98,6 +100,33 @@ std::vector<Anchor> collectAnchors(LevelEditorLayer* editor) {
         anchors.push_back({object, pos, object->getRotation(), hazard});
     }
     return anchors;
+}
+
+std::vector<int> allocatePrivateChannels(LevelEditorLayer* editor) {
+    std::unordered_set<int> used;
+    for (auto object : CCArrayExt<GameObject*>(editor->m_objects)) {
+        auto raw = std::string(object->getSaveString(editor));
+        std::stringstream stream(raw);
+        std::string key, value;
+        while (std::getline(stream, key, ',')) {
+            if (!std::getline(stream, value, ',')) break;
+            if (key != "19" && key != "21" && key != "22" && key != "23" && key != "50") {
+                continue;
+            }
+            try {
+                const int channel = std::stoi(value);
+                if (channel >= 1 && channel <= 999) used.insert(channel);
+            } catch (...) {
+                // Ignore malformed or non-numeric property values.
+            }
+        }
+    }
+
+    std::vector<int> channels;
+    for (int id = 999; id >= 900 && channels.size() < 3; --id) {
+        if (!used.contains(id)) channels.push_back(id);
+    }
+    return channels;
 }
 
 CCArray* collectOldDecoration(LevelEditorLayer* editor) {
@@ -202,7 +231,7 @@ bool validateGeneratedObjects(CCArray* created) {
 
 bool applyStyle(LevelEditorLayer* editor, Style style) {
     if (!editor || !editor->m_editorUI) {
-        Notification::create("Open a level in the editor first.", NotificationIcon::Error)->show();
+        Notification::create("Open a level in the editor first.", NotificationIcon::Info)->show();
         return false;
     }
     if (editor->m_playbackMode == PlaybackMode::Playing) {
@@ -217,16 +246,21 @@ bool applyStyle(LevelEditorLayer* editor, Style style) {
     }
 
     auto palette = paletteFor(style);
-    // High-numbered custom channels are used for the new decoration palette.
-    constexpr int MAIN_CHANNEL = 990;
-    constexpr int DETAIL_CHANNEL = 991;
-    constexpr int DARK_CHANNEL = 992;
+    // Pick three unused custom channels so the palette cannot recolor existing level objects.
+    auto channels = allocatePrivateChannels(editor);
+    if (channels.size() < 3) {
+        Notification::create("No free custom color channels were found (900-999).", NotificationIcon::Info)->show();
+        return false;
+    }
+    const int mainChannel = channels[0];
+    const int detailChannel = channels[1];
+    const int darkChannel = channels[2];
 
     std::string raw;
-    raw += fmtColorTrigger(MAIN_CHANNEL, palette.accent);
-    raw += fmtColorTrigger(DETAIL_CHANNEL, palette.highlight);
-    raw += fmtColorTrigger(DARK_CHANNEL, palette.dark);
-    raw += makeDecorationString(anchors, MAIN_CHANNEL, DETAIL_CHANNEL, DARK_CHANNEL);
+    raw += fmtColorTrigger(mainChannel, palette.accent);
+    raw += fmtColorTrigger(detailChannel, palette.highlight);
+    raw += fmtColorTrigger(darkChannel, palette.dark);
+    raw += makeDecorationString(anchors, mainChannel, detailChannel, darkChannel);
 
     auto maxObjects = static_cast<size_t>(
         Mod::get()->getSettingValue<int64_t>("max-generated-objects")
