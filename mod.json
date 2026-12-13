@@ -3,26 +3,26 @@
   "gd": {
     "win": "2.2091"
   },
-  "version": "v0.1.0",
+  "version": "v0.2.0",
   "id": "kynora.auto-shitty-deco",
   "name": "Auto Shitty Deco",
   "developer": "Kyn0ra",
-  "description": "Converts a level's decoration to intentionally crude, low-detail demon-style deco while preserving gameplay objects.",
-  "tags": ["editor", "utility", "joke"],
+  "description": "Applies one intentionally crude visual style to decoration in every Geometry Dash level at runtime. Does not edit level data or gameplay hitboxes.",
+  "tags": ["gameplay", "joke", "enhancement"],
   "settings": {
-    "max-generated-objects": {
-      "type": "int",
-      "name": "Maximum Generated Deco",
-      "description": "Safety cap for the number of replacement decoration objects.",
-      "default": 5000,
-      "min": 100,
-      "max": 10000
-    },
-    "replace-existing-deco": {
+    "enabled": {
       "type": "bool",
-      "name": "Replace existing decoration",
-      "description": "Remove old decoration objects before leaving the generated deco in the level.",
+      "name": "Enable Global Shitty Deco",
+      "description": "Apply the same low-effort visual treatment to decorative objects in every level.",
       "default": true
+    },
+    "strength": {
+      "type": "int",
+      "name": "Shitty Deco Strength",
+      "description": "How strongly decoration is pushed toward the deliberately muddy palette.",
+      "default": 85,
+      "min": 0,
+      "max": 100
     }
   }
 }
