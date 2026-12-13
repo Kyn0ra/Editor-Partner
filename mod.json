@@ -1,0 +1,28 @@
+{
+  "geode": "6.1.0",
+  "gd": {
+    "win": "2.2091"
+  },
+  "version": "v0.1.0",
+  "id": "kynora.auto-shitty-deco",
+  "name": "Auto Shitty Deco",
+  "developer": "Kyn0ra",
+  "description": "Converts a level's decoration to intentionally crude, low-detail demon-style deco while preserving gameplay objects.",
+  "tags": ["editor", "utility", "joke"],
+  "settings": {
+    "max-generated-objects": {
+      "type": "int",
+      "name": "Maximum Generated Deco",
+      "description": "Safety cap for the number of replacement decoration objects.",
+      "default": 5000,
+      "min": 100,
+      "max": 10000
+    },
+    "replace-existing-deco": {
+      "type": "bool",
+      "name": "Replace existing decoration",
+      "description": "Remove old decoration objects before leaving the generated deco in the level.",
+      "default": true
+    }
+  }
+}
