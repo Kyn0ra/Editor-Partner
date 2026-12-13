@@ -1,0 +1,23 @@
+name: Build Auto Shitty Deco (Windows)
+
+on:
+  push:
+    branches: [auto-shitty-deco]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Auto Shitty Deco
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Windows Geode mod
+        uses: geode-sdk/build-geode-mod-docker@main
+        with:
+          target: win
+          sdk: given
+          upload: true
