@@ -25,3 +25,6 @@ The conversion uses normal editor object creation/deletion and can be reverted w
 ## Build
 
 Pushing to the `auto-shitty-deco` branch runs the Windows Geode build workflow. Download the `Auto-Shitty-Deco-Windows` artifact from GitHub Actions.
+
+
+Build workflow is installed on the default branch and listens for pushes to `auto-shitty-deco`.
