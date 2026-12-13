@@ -1,5 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/GameObject.hpp>
+#include <algorithm>
 
 using namespace geode::prelude;
 
